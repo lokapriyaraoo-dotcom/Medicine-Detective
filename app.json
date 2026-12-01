@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Medicine Detective",
+    "slug": "medicine-detective",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.medicinedetective.app",
+      "permissions": ["CAMERA"]
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Allow Medicine Detective to photograph medicine packaging for identification." }]
+    ]
+  }
+}
