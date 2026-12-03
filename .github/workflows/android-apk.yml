@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build installable release APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -31,11 +31,11 @@ jobs:
         run: npx expo prebuild --platform android --non-interactive
       - name: Build APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleRelease --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: medicine-detective-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: medicine-detective-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
