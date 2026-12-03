@@ -7,10 +7,23 @@
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.medicinedetective.app",
-      "permissions": ["CAMERA"]
+      "permissions": [
+        "CAMERA"
+      ],
+      "icon": "./assets/icon.jpg",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.jpg",
+        "backgroundColor": "#002B35"
+      }
     },
     "plugins": [
-      ["expo-camera", { "cameraPermission": "Allow Medicine Detective to photograph medicine packaging for identification." }]
-    ]
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Medicine Detective to photograph medicine packaging for identification."
+        }
+      ]
+    ],
+    "icon": "./assets/icon.jpg"
   }
 }
