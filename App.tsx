@@ -5,6 +5,7 @@ import {
 } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { StatusBar } from "expo-status-bar";
+import { recognizeText } from "expo-ocr-kit";
 import { DrugLabel, firstLabelText, ingredientsFor, medicineName, searchDrugLabels } from "./src/api/openfda";
 
 type Tab = "home" | "search" | "scan" | "cabinet" | "safety";
@@ -61,6 +62,8 @@ export default function App() {
   const [photoUri, setPhotoUri] = useState("");
   const [scanText, setScanText] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [ocrLoading, setOcrLoading] = useState(false);
+  const [ocrError, setOcrError] = useState("");
   const cameraRef = useRef<any>(null);
 
   const duplicateIngredients = useMemo(() => {
@@ -100,7 +103,7 @@ export default function App() {
   async function capturePhoto() {
     try {
       const photo = await cameraRef.current?.takePictureAsync({ quality: 0.75, skipProcessing: true });
-      if (photo?.uri) { setPhotoUri(photo.uri); setCameraOpen(false); setScanText(""); }
+      if (photo?.uri) { setPhotoUri(photo.uri); setCameraOpen(false); setScanText(""); setOcrError(""); setOcrLoading(true); try { const recognized = await recognizeText(photo.uri); setScanText(recognized.text || ""); if (!recognized.text?.trim()) setOcrError("No readable text was detected. Try a clearer photo or type the printed details manually."); } catch { setOcrError("On-device text recognition could not process this image. You can still enter the printed details manually."); } finally { setOcrLoading(false); } }
     } catch { Alert.alert("Capture failed", "Please try again or enter the medicine details manually."); }
   }
 
@@ -179,11 +182,11 @@ export default function App() {
       {tab === "scan" && <>
         <Text style={styles.eyebrow}>PACKAGE CAPTURE AND REVIEW</Text><Text style={styles.heading}>Scan medicine pack</Text>
         {!permission?.granted ? <View><Text style={styles.muted}>Camera permission is needed to photograph the medicine package.</Text><Button title="Allow camera access" onPress={requestPermission} /></View> : cameraOpen ? <View style={styles.cameraWrap}><CameraView ref={cameraRef} style={styles.camera} facing="back" /><Button title="Capture package" onPress={capturePhoto} /><Button title="Cancel camera" secondary onPress={() => setCameraOpen(false)} /></View> : <Button title="Open camera" onPress={() => setCameraOpen(true)} />}
-        {!!photoUri && <View style={styles.panel}><Image source={{ uri: photoUri }} style={styles.photo} /><Text style={styles.tiny}>Package photo captured. Text recognition is not yet integrated; verify the printed name and composition manually below.</Text><Button title="Retake photo" secondary onPress={() => { setPhotoUri(""); setCameraOpen(true); }} /></View>}
+        {!!photoUri && <View style={styles.panel}><Image source={{ uri: photoUri }} style={styles.photo} /><Text style={styles.tiny}>{ocrLoading ? "Recognizing package text on this device…" : "OCR result detected. Check every character against the physical package before searching."}</Text>{!!ocrError && <Text style={styles.error}>{ocrError}</Text>}<Button title="Retake photo" secondary onPress={() => { setPhotoUri(""); setCameraOpen(true); }} /></View>}
         <Text style={styles.sectionTitle}>Medicine text from package</Text>
         <TextInput value={scanText} onChangeText={setScanText} placeholder="Type the medicine name or composition printed on the pack" placeholderTextColor="#91A099" multiline style={[styles.input, styles.multiline]} />
         <Button title="Search entered medicine text" onPress={() => { setTerm(scanText); setTab("search"); if (scanText.trim()) search(scanText); }} disabled={!scanText.trim()} />
-        <View style={styles.notice}><Text style={styles.noticeTitle}>Identification status: manual review</Text><Text style={styles.noticeText}>This build captures packaging and lets you search text entered by the user. It does not yet perform automatic OCR or guarantee a product match. Never rely on a photograph alone to identify a medicine.</Text></View>
+        <View style={styles.notice}><Text style={styles.noticeTitle}>Identification status: OCR-assisted, human-confirmed</Text><Text style={styles.noticeText}>On-device OCR extracts visible text but can misread medicine names, strengths and ingredients. Search results are candidate labels, not verified product identity. Confirm every detail against the original pack and a pharmacist.</Text></View>
       </>}
 
       {tab === "cabinet" && <>
