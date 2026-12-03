@@ -2,51 +2,58 @@
 
 **Investigate. Understand. Verify.**
 
-An Android-first pharmaceutical information app that helps users investigate medicines through ingredient lookup, pharmacology summaries, safety information and source-linked regulatory data.
+An Android-first medicine-information companion built with Expo, React Native and TypeScript. It presents public regulatory label data with explicit source and jurisdiction context.
 
-## Current starter features
-- Search medicines using the openFDA drug label API.
-- View ingredient, indications, warnings, contraindications and adverse-reaction sections when present in official labels.
-- Camera screen for capturing medicine packaging (OCR/recognition adapter is a next implementation step).
-- Clear source attribution and jurisdiction-aware information.
-- Safety disclaimer: informational only; not a prescribing or diagnosis tool.
+## Implemented in this upgrade
 
-## Stack
-- Expo + React Native + TypeScript
-- Expo Camera
-- openFDA Drug Label API (public endpoint)
-- GitHub Actions Android debug APK build
+- Modern mobile navigation and dashboard.
+- Medicine lookup against the public US FDA openFDA drug-label API.
+- Label details for indications, ingredients, pharmacology, warnings, contraindications, adverse reactions, interaction text and other available sections.
+- Camera permission, package photo capture, and a manual text-entry/search review workflow.
+- Current-session medicine list with remove and share-summary actions.
+- Preliminary exact-string duplicate-ingredient screening using ingredient fields returned by the label.
+- Display of interaction information written on each medicine's own label.
+- Explicit safety disclaimers and a link to the official CDSCO website for Indian regulatory verification.
+- Improved API validation, result limits, 404 handling and typed label fields.
 
 ## Run locally
+
 ```bash
 npm install
 npx expo start
 ```
 
-For an Android native project and local debug build:
+For an Android build:
+
 ```bash
 npx expo prebuild --platform android
 cd android
-./gradlew assembleDebug
+./gradlew assembleRelease
 ```
 
-## Android APK
-Push to `main` or manually run **Android APK** in GitHub Actions. The workflow builds a debug APK and uploads it as an artifact.
+## Android CI
 
-## Data and safety notes
-- openFDA results are label records, not individualized medical advice.
-- A missing label field does not mean a medicine is safe or that no warning exists.
-- Brand names and ingredient matches must be confirmed against the physical package and an authoritative source.
-- Do not use this app to start, stop, substitute or change a medicine. Ask a qualified pharmacist or prescriber.
-- This starter does not yet perform OCR, clinical interaction checking, authentication, cloud sync or a validated Indian brand-to-salt mapping.
+Pull requests targeting `main`, pushes to `main`, and manual workflow dispatch run the Android build workflow. The generated APK is uploaded as a workflow artifact.
 
-## Roadmap
-1. On-device OCR and verified ingredient matching.
-2. India-specific brand/generic mapping with authoritative sources.
-3. Evidence-linked mechanism of action and pharmacokinetics.
-4. Drug-drug, food-drug, allergy and duplicate-ingredient screening.
-5. Secure local history, report export and multilingual support.
-6. Pharmacist-reviewed content and automated safety tests.
+## Important data and clinical limitations
+
+- openFDA drug-label records are US regulatory label data. They are not an Indian medicine registry and do not establish CDSCO approval.
+- This release captures a package photo but does **not** perform automatic OCR. Users must read and enter the printed medicine name or composition and verify it against the physical package.
+- The duplicate check is a preliminary exact-string screen only. It can miss combination products, synonyms, spelling variants and incomplete ingredient records.
+- Interaction text is displayed from each individual label. The app does **not** compute pairwise clinical drug interactions, allergy risk, dose appropriateness, contraindications for an individual patient, or whether a combination is safe.
+- The medicine list and recent searches are in-memory session data. They are not persisted, encrypted, synchronized or backed up.
+- No validated Indian brand-to-salt catalogue is bundled. Confirm Indian brand, composition, strength, manufacturer and regulatory status from the pack and authoritative sources such as CDSCO or a licensed pharmacist.
+- A missing field or search result does not prove that a medicine is safe, ineffective, unapproved or unavailable.
+- This app is informational only. Never start, stop, substitute or change treatment based on the app. Consult a qualified pharmacist or prescriber.
+
+## Planned work requiring validated integrations
+
+1. On-device OCR with confidence scores and human confirmation.
+2. A maintained, licensed and authoritative Indian product catalogue.
+3. Clinically validated interaction, allergy and duplicate-therapy data.
+4. Encrypted persistent history, privacy controls and secure report storage.
+5. Pharmacist-reviewed content, automated tests and localization.
 
 ## License
+
 MIT
