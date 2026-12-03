@@ -9,7 +9,7 @@ An Android-first medicine-information companion built with Expo, React Native an
 - Modern mobile navigation and dashboard.
 - Medicine lookup against the public US FDA openFDA drug-label API.
 - Label details for indications, ingredients, pharmacology, warnings, contraindications, adverse reactions, interaction text and other available sections.
-- Camera permission, package photo capture, and a manual text-entry/search review workflow.
+- Camera permission, package photo capture, on-device OCR via expo-ocr-kit, and a human-confirmed text review/search workflow.
 - Current-session medicine list with remove and share-summary actions.
 - Preliminary exact-string duplicate-ingredient screening using ingredient fields returned by the label.
 - Display of interaction information written on each medicine's own label.
@@ -38,7 +38,7 @@ Pull requests targeting `main`, pushes to `main`, and manual workflow dispatch r
 ## Important data and clinical limitations
 
 - openFDA drug-label records are US regulatory label data. They are not an Indian medicine registry and do not establish CDSCO approval.
-- This release captures a package photo but does **not** perform automatic OCR. Users must read and enter the printed medicine name or composition and verify it against the physical package.
+- On-device OCR extracts visible package text from a captured image. OCR can misread names, strengths and ingredients; users must review every extracted character against the physical package before searching. OCR output is not a verified medicine identity.
 - The duplicate check is a preliminary exact-string screen only. It can miss combination products, synonyms, spelling variants and incomplete ingredient records.
 - Interaction text is displayed from each individual label. The app does **not** compute pairwise clinical drug interactions, allergy risk, dose appropriateness, contraindications for an individual patient, or whether a combination is safe.
 - The medicine list and recent searches are in-memory session data. They are not persisted, encrypted, synchronized or backed up.
